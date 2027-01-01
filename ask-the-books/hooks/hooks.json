@@ -1,0 +1,20 @@
+{
+  "description": "Ask the Books: the side panel and figure check (mod)",
+  "modules": ["./register.js"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": ["-B", "${CLAUDE_PLUGIN_ROOT}/hooks/prepare_env.py"],
+            "timeout": 600,
+            "statusMessage": "Ask the Books is being prepared."
+          }
+        ]
+      }
+    ]
+  }
+}

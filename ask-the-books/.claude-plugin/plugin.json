@@ -1,0 +1,20 @@
+{
+  "name": "ask-the-books",
+  "displayName": "Ask the Books\u2122",
+  "version": "1.0.3",
+  "license": "Apache-2.0",
+  "icon": "./assets/icon.svg",
+  "keywords": [
+    "quickbooks",
+    "quickbooks-desktop",
+    "accounting",
+    "bookkeeping",
+    "reports",
+    "read-only"
+  ],
+  "description": "Claude can now talk to QuickBooks Desktop Enterprise, just as it already talks to QuickBooks Online. We believe no QuickBooks customer should be left behind in the AI era. Ask questions in plain English like who owes you, which bills are due, how profit is running, or what is selling, then discuss the answers with Claude. Send a report to Excel. Your company file stays on your own computer or office network, and QuickBooks grants Ask the Books only read access to your financials.",
+  "author": {
+    "name": "Strat-Tek, LLC",
+    "email": "AsktheBooks@strattek.com"
+  }
+}
