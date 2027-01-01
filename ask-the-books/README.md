@@ -49,6 +49,7 @@ Go ahead and ask. Type your question in plain English in the Claude desktop app,
 - **Your company file stays on your own computer or office network.** Your questions, and just the QuickBooks information needed to answer them, are sent to your Claude account at Anthropic.
 - **Each person sees only what QuickBooks lets them see.** QuickBooks continues to manage every user's permissions. Ask the Books shows each person only what their own QuickBooks sign-in is allowed to see.
 - **You stay in charge of the numbers.** A money figure in an answer is one QuickBooks returned, one Ask the Books worked out, or one you gave. All outputs should be reviewed by you (and where appropriate, a qualified professional) before use. Have a qualified financial professional review them before use in financial reporting, tax or regulatory filings, or audit documentation.
+- **This plugin is a mod: it loads its own code inside Claude Code.** To turn it off, click Plugins in the left sidebar of the Claude app and disable or remove Ask the Books.
 
 Ask the Books assists with your bookkeeping questions but does not provide financial, tax, legal, investment, or lending advice.
 
