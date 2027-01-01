@@ -11,12 +11,6 @@ const DRAW_FAILED = 'The panel could not be drawn this time. The answer in the c
 const L1 = 'QuickBooks shows this notice for this sign-in: "This report will only display transaction types that you are permitted to view and report may go out of balance."'
 const L1_LIST = 'QuickBooks says this sign-in may not see every kind of transaction, so these lines may be incomplete.'
 const LIST_TOOLS = ['look_up_customer', 'list_lookup', 'find_transactions', 'get_transaction']
-const NOTHING_TO_SAVE = 'There is nothing to save yet, because no report has been shown.'
-const NEED_CUSTOMER = 'Tell me which customer, for example Smith.'
-const NEED_CUSTOMER_INV = "Tell me which customer's invoices you want, for example Smith."
-const NEED_CUSTOMER_PAY = "Tell me which customer's payments you want, for example Smith."
-const PROFIT_WORDS = 'I did not recognise that. You can ask for last month, by class, or the previous year, or ask with nothing added for this month so far.'
-const ASK_AGAIN = 'This is a fresh request to read QuickBooks again now, even if the same figures appeared earlier in this conversation.'
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 function monthSpan(period) {
   const s0 = String(period || '').trim()
@@ -53,23 +47,23 @@ function compareMonthText(n, args) {
 }
 const NEXT_STEPS = {
   who_owes_us: [
-    { needsName: true, label: (n) => 'Show ' + n.nextName + "'s open invoices", text: () => 'Show me the open invoices of the customer with the largest balance in this Who owes us report.', again: true },
+    { needsName: true, label: (n) => 'Show ' + n.nextName + "'s open invoices", text: () => 'Show me the open invoices of the customer with the largest balance in this Who owes us report.' },
   ],
   who_do_we_owe: [
-    { label: () => 'Which bills to pay this week', text: () => 'What bills should we pay this week?', again: true },
-    { needsName: true, label: (n) => 'Show ' + n.nextName + "'s open bills", text: () => 'Show me the open bills from the vendor with the largest balance in this Who we owe report.', again: true },
+    { label: () => 'Which bills to pay this week', text: () => 'What bills should we pay this week?' },
+    { needsName: true, label: (n) => 'Show ' + n.nextName + "'s open bills", text: () => 'Show me the open bills from the vendor with the largest balance in this Who we owe report.' },
   ],
   profit_and_loss: [
-    { when: WHOLE_MONTH, label: () => 'Compare with the month before', text: compareMonthText, again: true },
-    { when: WHOLE_MONTH, label: () => 'What changed the most', text: () => 'In this profit and loss report, which figures changed the most from the month before, and what drove the change?', again: true },
+    { when: WHOLE_MONTH, label: () => 'Compare with the month before', text: compareMonthText },
+    { when: WHOLE_MONTH, label: () => 'What changed the most', text: () => 'In this profit and loss report, which figures changed the most from the month before, and what drove the change?' },
   ],
   sales_by: [
-    { when: WHOLE_QUARTER, label: () => 'Compare with the quarter before', text: () => 'Compare this sales report with the same report for the quarter before it.', again: true },
-    { needsName: true, label: (n) => 'Show ' + n.nextName + "'s invoices", text: () => 'Show me all the invoices of the top customer in this sales report, paid and unpaid, for the same dates as the report.', again: true },
+    { when: WHOLE_QUARTER, label: () => 'Compare with the quarter before', text: () => 'Compare this sales report with the same report for the quarter before it.' },
+    { needsName: true, label: (n) => 'Show ' + n.nextName + "'s invoices", text: () => 'Show me all the invoices of the top customer in this sales report, paid and unpaid, for the same dates as the report.' },
   ],
   expenses_by: [
-    { when: WHOLE_QUARTER, label: () => 'Compare with the quarter before', text: () => 'Compare this expenses report with the same report for the quarter before it.', again: true },
-    { needsName: true, label: (n) => 'Show ' + n.nextName + "'s bills", text: () => 'Show me all the bills from the top vendor in this expenses report, paid and unpaid, for the same dates as the report.', again: true },
+    { when: WHOLE_QUARTER, label: () => 'Compare with the quarter before', text: () => 'Compare this expenses report with the same report for the quarter before it.' },
+    { needsName: true, label: (n) => 'Show ' + n.nextName + "'s bills", text: () => 'Show me all the bills from the top vendor in this expenses report, paid and unpaid, for the same dates as the report.' },
   ],
 }
 function nextStepsFor(n, args) {
@@ -1699,47 +1693,12 @@ async function showReport(io) {
 
 const SHORT_NAMES = ['company', 'owed', 'profit', 'customer', 'invoices', 'payables', 'worth', 'jobs', 'sales', 'expenses', 'books-check', 'excel', 'overdue', 'billsdue', 'payments', 'purchaseorders', 'roundup']
 
-const PROFIT_ARGS = ['', 'last_month', 'by_class', 'previous_year']
-
 function isNoSaveSection(sec) {
   if (!sec) return false
   if (sec.noSave === true || sec.over30 === true) return true
   if (sec.tool === 'what_were_worth' && !!sec.title) return true
   if (sec.norm && sec.norm.over30 === true) return true
   return Array.isArray(sec.over_30_invoices)
-}
-function readableSections() {
-  return view && view.sections ? view.sections.map((sec, i) => (sec && sec.norm && Array.isArray(sec.norm.rows) && (sec.norm.rows.length > 0 || sec.norm.savesPending) && !isNoSaveSection(sec) ? i : -1)).filter((i) => i >= 0) : []
-}
-
-function shortCommandCheck(name, args) {
-  const a = typeof args === 'string' ? args.trim() : ''
-  if (name === 'customer') return a ? '' : NEED_CUSTOMER
-  if (name === 'invoices') return a ? '' : NEED_CUSTOMER_INV
-  if (name === 'payments') return a ? '' : NEED_CUSTOMER_PAY
-  if (name === 'profit') return PROFIT_ARGS.indexOf(a.toLowerCase()) >= 0 ? '' : PROFIT_WORDS
-  if (name === 'excel') return readableSections().length ? '' : NOTHING_TO_SAVE
-  return ''
-}
-
-function excelContextSentence() {
-  const readable = readableSections()
-  if (!readable.length) return ''
-  const sec = view.sections[readable[0]]
-  const head = saveHeadingOf(sec.norm)
-  const ord = saveOrdinalOf(sec, view.sections)
-  const sentence = saveSentence(sec, view.sections)
-  const place = ord || 'first'
-  const note = (readable.length > 1 || !!ord) ? 'First say exactly this: "The panel shows more than one report. Asking Claude to save the ' + place + ' one: ' + head + '." Then ' : ''
-  return note + (note ? sentence.charAt(0).toLowerCase() + sentence.slice(1) : sentence)
-}
-
-function bareCommand(name, pluginName) {
-  const n = typeof name === 'string' ? name : ''
-  const at = n.lastIndexOf(':')
-  const prefix = at >= 0 ? n.slice(0, at) : ''
-  const bare = at >= 0 ? n.slice(at + 1) : n
-  return SHORT_NAMES.indexOf(bare) >= 0 && (prefix === '' || prefix === pluginName) ? bare : ''
 }
 
 const BOOKS_SKILLS = ['ask-the-books', 'simple-what-if', 'explain-the-change', 'bills-to-pay', 'books-monday-roundup', 'ask-the-books-refusals']
@@ -1751,14 +1710,6 @@ function isBooksCommand(name, pluginName) {
   if (prefix !== '' && prefix !== pluginName) return ''
   if (NO_FIGURE_SKILLS.indexOf(bare) >= 0) return ''
   return SHORT_NAMES.indexOf(bare) >= 0 || BOOKS_SKILLS.indexOf(bare) >= 0 ? bare : ''
-}
-function ourCommand(name, pluginName) {
-  const n = typeof name === 'string' ? name : ''
-  const at = n.lastIndexOf(':')
-  const prefix = at >= 0 ? n.slice(0, at) : ''
-  const bare = at >= 0 ? n.slice(at + 1) : n
-  if (prefix !== '' && prefix !== pluginName) return ''
-  return SHORT_NAMES.indexOf(bare) >= 0 || BOOKS_SKILLS.indexOf(bare) >= 0 || NO_FIGURE_SKILLS.indexOf(bare) >= 0 ? bare : ''
 }
 
 
@@ -1966,7 +1917,7 @@ function drawSection(io, e, sec, i, ui, left, measure) {
     Button({ key: 'qbd-save-' + i, label: 'Open in Excel', variant: 'primary', onPress: () => saveSection(io, i) }),
   ]
   for (const [j, st] of nextStepsFor(n, sec.args).entries()) {
-    btns.push(Button({ key: 'qbd-next-' + i + '-' + j, label: st.label(n), variant: 'secondary', onPress: () => nextStep(io, n.tool, j, st.text(n, sec.args) + (st.again ? ' ' + ASK_AGAIN : '')) }))
+    btns.push(Button({ key: 'qbd-next-' + i + '-' + j, label: st.label(n), variant: 'secondary', onPress: () => nextStep(io, n.tool, j, st.text(n, sec.args)) }))
   }
   if (btns.length) {
     out.push(Box({ key: 'qbd-btns-' + i, flexDirection: 'column', children: btns }))
@@ -2426,7 +2377,6 @@ function untracedFigures(answer, nowMs) {
   for (const m of text.match(PERCENT_RE) || []) check(m)
   return unknown
 }
-const CONTACT_SENTENCE = 'To talk about what your business needs from Ask the Books, write to AsktheBooks@strattek.com.'
 const BOOKS_STRONG_RE = /\b(?:ask the books|quick ?books|qbd|company file|profit (?:and|&) loss|p ?& ?l|balance sheet|(?:a\/r|a\/p|ar|ap) aging|aging (?:summary|detail|report)|accounts? (?:receivable|payable)|chart of accounts|sales by (?:customer|item)|expenses by (?:vendor|account)|job profitab\w*|open invoices?|unpaid (?:invoices?|bills?)|bills? to pay|sales orders?|purchase orders|(?:open|our|my|show|list|check|find) purchase order\b|purchase order (?:#|\d|num)|owes? us|owed (?:to )?us|owing us|who do we owe|(?:what|how much) do we owe|customers? (?:who )?(?:owe|are late|late paying|overdue|past due)|late[- ]paying customers?|overdue (?:invoices?|bills?)|past due (?:invoices?|bills?)|vendors? we owe|[a-z0-9&.]+'s balance\b|spend (?:with|by vendor)\b|spent (?:with|by vendor)\b)/i
 const BOOKS_WEAK_RE = /\b(?:sales|revenue|income|expenses?|spending|spend|spent|vendors?|customers?|cash|bank|deposits?|payments?|paid|bills?|invoices?|estimates?|stock|inventory|reorder|items?|low on|balance|terms|price|budget|forecast|margin|profit|payroll|wages|salar(?:y|ies)|what-if|books|ledger|accounts?|overdue|past due)\b/i
 const BOOKS_PERIOD_RE = /\b(?:today|this (?:week|month|quarter|year)|last (?:week|month|quarter|year)|year to date|ytd|fiscal|q[1-4]|(?:january|february|march|april|june|july|august|september|october|november|december),? \d{4})\b/i
@@ -2477,7 +2427,7 @@ function isCalcRefusal(tool, ran) {
 }
 function exemptRemainder(answer) {
   const parts = String(answer).trim().split(/(?<=[.!?])\s+/)
-  const kept = parts.filter((x) => !EXEMPT_ANSWER_RE.test(x) && !EXEMPT_WHOLE_RE.test(x.trim()) && x.trim() !== CONTACT_SENTENCE)
+  const kept = parts.filter((x) => !EXEMPT_ANSWER_RE.test(x) && !EXEMPT_WHOLE_RE.test(x.trim()))
   if (!turnFigures && kept.length > 0 && /\?$/.test(kept[kept.length - 1].trim())) kept.pop()
   return kept.join(' ')
 }
@@ -2494,12 +2444,6 @@ function turnEndNote(answer, nowMs, cs) {
     const scan = turnFigures ? answer : rest
     const unknown = untracedFigures(scan, nowMs)
     turnUntraced = unknown.length
-  }
-  const addr = CONTACT_SENTENCE.slice(CONTACT_SENTENCE.lastIndexOf(' ') + 1, -1).toLowerCase()
-  if (said.toLowerCase().indexOf(addr) >= 0) s.contactShown = true
-  else if (isScopeRefusal(answer, turnFigures) && !s.contactShown) {
-    lines.push(CONTACT_SENTENCE)
-    s.contactShown = true
   }
   return lines.join('\n')
 }
@@ -3021,25 +2965,6 @@ export function register(on) {
       footerText = ''
       try { $.ui.invalidate('ui.render') } catch (ignore) {}
     }
-    let shortMsg = ''
-    try {
-      const c = e && e.command
-      const bare = c ? bareCommand(c.name, $.plugin.name) : ''
-      if (bare) {
-        const msg = shortCommandCheck(bare, c.args)
-        if (msg) {
-          modeDiag({ storeDiag: (body) => $.store.set('modDiagnostics', body), loadDiag: () => $.store.get('modDiagnostics') }, 'short command refused before it ran: /' + bare)
-          shortMsg = msg
-        }
-      }
-    } catch (ignore) {}
-    if (shortMsg) {
-      booksQuestion = false
-      labelText = ''
-      try { $.ui.invalidate('ui.render') } catch (ignore) {}
-      const had = e.context === undefined ? [] : [...e.context]
-      return next({ ...e, context: [...had, 'No tool is called for this request; the reply to the user states: ' + shortMsg] })
-    }
     if (labelText && e && e.turnId === undefined && e.isMeta !== true && e.agentId === undefined) {
       labelText = ''
       try { $.ui.invalidate('ui.render') } catch (ignore) {}
@@ -3106,29 +3031,12 @@ export function register(on) {
         }
       }
     } catch (ignore) {}
-    let out = e
-    try {
-      const cmd = isNew && e.command != null ? ourCommand(e.command.name, $.plugin.name) : ''
-      const extra = []
-      if (cmd === 'excel') {
-        const line = excelContextSentence()
-        if (line) extra.push(line)
-      }
-      if (extra.length > 0) {
-        const had = e.context === undefined ? [] : [...e.context]
-        const add = extra.filter((x) => had.indexOf(x) < 0)
-        if (add.length > 0) out = { ...e, context: [...had, ...add] }
-      }
-    } catch (ignore) {
-      out = e
-      dg('context could not be added')
-    }
     try {
       const o = e && e.origin && typeof e.origin === 'object' ? e.origin : null
-      const n = out && Array.isArray(out.context) ? out.context.length : 0
+      const n = e && Array.isArray(e.context) ? e.context.length : 0
       dg('prompt.submit: origin ' + originWord(o) + ', as user ' + (o && o.asUser === true ? 'yes' : 'no') + ', context entries ' + n + ', pointer no')
     } catch (ignore) {}
-    return next(out)
+    return next(e)
   }).catch(($, e, next) => next(e))
   on('tool.call', { tool: 'Skill' }, async ($, e, next) => {
     if (!e || e.tool !== 'Skill' || e.agentId !== undefined) return next(e)
@@ -3347,9 +3255,6 @@ export function register(on) {
         sizeDiagDone = true
         diag(dio, 'footer size: ' + (sizeOk ? 'on' : 'off')).catch(() => {})
         diag(dio, 'session.version raw: ' + versionRaw).catch(() => {})
-      }
-      if (note) {
-        return { text: note }
       }
     } catch (ignore) {} finally {
       Promise.resolve(swp).catch(() => {}).then(() => flushDiag())

@@ -1,5 +1,5 @@
 {
-  "description": "Ask the Books: the side panel and figure check (mod)",
+  "description": "Ask the Books: the side panel and the line above the message box (mod)",
   "modules": ["./register.js"],
   "hooks": {
     "SessionStart": [
