@@ -1,4 +1,4 @@
-<h1 align="center"><img src="assets/icon.svg" alt="Ask the Books icon" width="28"> Ask the Books™</h1>
+<h1 align="center"><img src="assets/icon.svg" alt="Ask the Books icon" width="28"> Ask the Books™ for QuickBooks Desktop Enterprise</h1>
 
 <p align="center"><b>Claude, Anthropic's AI, can already talk to QuickBooks Online. Now it can talk to QuickBooks Desktop Enterprise too!</b></p>
 
@@ -49,7 +49,7 @@ Go ahead and ask. Type your question in plain English in the Claude desktop app,
 - **Your company file stays on your own computer or office network.** Your questions, and just the QuickBooks information needed to answer them, are sent to your Claude account at Anthropic.
 - **Each person sees only what QuickBooks lets them see.** QuickBooks continues to manage every user's permissions. Ask the Books shows each person only what their own QuickBooks sign-in is allowed to see.
 - **You stay in charge of the numbers.** A money figure in an answer is one QuickBooks returned, one Ask the Books worked out, or one you gave. All outputs should be reviewed by you (and where appropriate, a qualified professional) before use. Have a qualified financial professional review them before use in financial reporting, tax or regulatory filings, or audit documentation.
-- **This plugin is a mod: it loads its own code inside Claude Code.** To turn it off, click Plugins in the left sidebar of the Claude app and disable or remove Ask the Books.
+- **This plugin is a mod: it loads its own code inside Claude Code.** To turn it off, click Plugins in the left sidebar of the Claude app and disable or remove Ask the Books for QuickBooks Desktop Enterprise.
 
 Ask the Books assists with your bookkeeping questions but does not provide financial, tax, legal, investment, or lending advice.
 
@@ -90,7 +90,7 @@ Keep Python 3.15 installed after this step: see Python on this computer under Us
 ### Step 2. Add Ask the Books in Claude
 
 1. In the Claude app, click Plugins in the left sidebar.
-2. Find Ask the Books, select it, and click Add. If the clicks look different, Anthropic's current steps are at https://support.claude.com/en/articles/13837440-use-plugins-in-claude
+2. Find Ask the Books for QuickBooks Desktop Enterprise, select it, and click Add. If the clicks look different, Anthropic's current steps are at https://support.claude.com/en/articles/13837440-use-plugins-in-claude
 3. If Claude says the plugin may include components that run code, choose Continue.
 4. If Claude says Restart to apply changes, quit Claude completely and open it again, as in Step 1.
 
@@ -214,7 +214,7 @@ Found an unknown unknown? Tell us: AsktheBooks@strattek.com.
 
 If several computers have Ask the Books, do steps 1 to 3 on each one. Step 4 is optional and is normally done once for each company file.
 
-1. In the Claude app, remove the plugin Ask the Books, then quit Claude completely. Claude may leave the plugin's data folder behind; step 2 removes it. The folder holds Ask the Books' private copy of its libraries, its status files and its logs.
+1. In the Claude app, remove the plugin Ask the Books for QuickBooks Desktop Enterprise, then quit Claude completely. Claude may leave the plugin's data folder behind; step 2 removes it. The folder holds Ask the Books' private copy of its libraries, its status files and its logs.
 2. In File Explorer, turn on View, Show, Hidden items. Open your user folder (type %USERPROFILE% in File Explorer's address bar and press Enter), open .claude, plugins, data, and delete any folder whose name starts with ask-the-books- that is still there. Go back to the plugins folder, open store, and delete any file whose name starts with ask-the-books_ that is still there. That file is the side panel program's diagnostics log. Go back to your user folder, open AppData, Local, Temp, and delete ask-the-books-excel if it is there.
 3. Optional: uninstall Python 3.15 (and Python Launcher, if listed in Windows Installed apps) and uv, which you installed in Step 1, and delete uv's folders under AppData, Local and AppData, Roaming. Other programs on the computer may use Python 3.15 or uv, so remove them only if nothing else needs them.
 4. Optional. QuickBooks may keep Ask the Books in its list of approved programs after you remove it. You can leave it there; a later reinstall may then skip the permission window. To remove it: everyone closes the company file; on the computer that holds it (or, if QuickBooks itself is not installed there, on a computer that has it), sign in as the QuickBooks administrator, open the file, switch to single-user mode, remove Ask the Books under Edit, Preferences, Integrated Applications, Company Preferences, and switch back to multi-user mode. QuickBooks' steps and windows may differ or change.
