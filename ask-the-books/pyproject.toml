@@ -1,6 +1,6 @@
 [project]
 name = "qbd-server"
-version = "1.0.7"
+version = "1.0.8"
 description = "Read-only MCP server for QuickBooks Desktop Enterprise (Ask the Books)"
 requires-python = ">=3.15"
 dependencies = [
